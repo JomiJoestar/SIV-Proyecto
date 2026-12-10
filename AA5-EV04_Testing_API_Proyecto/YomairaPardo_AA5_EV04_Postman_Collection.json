@@ -1,0 +1,611 @@
+{
+  "info": {
+    "name": "API del proyecto SIV - AA5-EV04",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "Productos - Listar",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const id = String(Date.now());",
+              "pm.collectionVariables.set(\"usuario\", \"prueba\" + id);",
+              "pm.collectionVariables.set(\"documento\", id);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Respuesta de tipo lista\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Productos - Registrar",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/productos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Audífonos Bluetooth\",\n  \"descripcion\": \"Artículo de prueba\",\n  \"precio\": 120000,\n  \"cantidad\": 15\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"productoId\", pm.response.json().id);",
+              "pm.test(\"Inventario inicial de 15 unidades\", function () { pm.expect(pm.response.json().cantidad).to.eql(15); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Productos - Consultar",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos/{{productoId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Identificador registrado\", function () { pm.expect(String(pm.response.json().id)).to.eql(String(pm.collectionVariables.get(\"productoId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Productos - Actualizar",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/productos/{{productoId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Audífonos Bluetooth Pro\",\n  \"descripcion\": \"Artículo de prueba\",\n  \"precio\": 135000,\n  \"cantidad\": 12\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Precio y cantidad actualizados\", function () { pm.expect(pm.response.json()).to.include({precio: 135000, cantidad: 12}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clientes - Registrar",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/clientes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cliente\",\n  \"apellido\": \"Prueba\",\n  \"documento\": \"{{documento}}\",\n  \"telefono\": \"3001234567\",\n  \"correo\": \"cliente@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"clienteId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clientes - Listar",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/clientes",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Respuesta de tipo lista\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clientes - Consultar",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/clientes/{{clienteId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clientes - Actualizar",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/api/clientes/{{clienteId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cliente actualizado\",\n  \"apellido\": \"Prueba\",\n  \"documento\": \"{{documento}}\",\n  \"telefono\": \"3001234567\",\n  \"correo\": \"cliente@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Nombre actualizado\", function () { pm.expect(pm.response.json().nombre).to.eql(\"Cliente actualizado\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ventas - Registrar",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/ventas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idCliente\": {{clienteId}},\n  \"idProducto\": {{productoId}},\n  \"cantidad\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set(\"ventaId\", pm.response.json().id);",
+              "pm.test(\"Total de tres unidades\", function () { pm.expect(pm.response.json().total).to.eql(405000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Productos - Verificar descuento de inventario",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/productos/{{productoId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Quedan nueve unidades\", function () { pm.expect(pm.response.json().cantidad).to.eql(9); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ventas - Producto inexistente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/ventas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idCliente\": {{clienteId}},\n  \"idProducto\": 2147483647,\n  \"cantidad\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Motivo del rechazo\", function () { pm.expect(pm.response.text()).to.include(\"no existe\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ventas - Inventario insuficiente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/ventas",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"idCliente\": {{clienteId}},\n  \"idProducto\": {{productoId}},\n  \"cantidad\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Motivo del rechazo\", function () { pm.expect(pm.response.text()).to.include(\"insuficiente\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ventas - Listar",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ventas",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Respuesta de tipo lista\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ventas - Consultar",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/ventas/{{ventaId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clientes - Eliminar",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/clientes/{{clienteId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Productos - Eliminar",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/productos/{{productoId}}",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registro de usuario",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/registro",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"correo\": \"{{usuario}}@example.com\",\n  \"contrasena\": \"DemoSIV123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Mensaje de registro\", function () { pm.expect(pm.response.json().mensaje).to.include(\"Registro exitoso\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registro duplicado",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/registro",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"correo\": \"{{usuario}}@example.com\",\n  \"contrasena\": \"DemoSIV123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Usuario duplicado\", function () { pm.expect(pm.response.json().error).to.include(\"ya existe\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login exitoso",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"DemoSIV123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Autenticación satisfactoria\", function () { pm.expect(pm.response.json().mensaje).to.include(\"Autenticación satisfactoria\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contraseña incorrecta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"Incorrecta\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Mensaje de autenticación\", function () { pm.expect(pm.response.json().error).to.include(\"Error en la autenticación\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuario inexistente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}-inexistente\",\n  \"contrasena\": \"DemoSIV123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Mensaje de autenticación\", function () { pm.expect(pm.response.json().error).to.include(\"Error en la autenticación\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

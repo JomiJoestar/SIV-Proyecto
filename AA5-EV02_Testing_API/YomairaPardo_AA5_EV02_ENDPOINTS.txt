@@ -1,0 +1,27 @@
+ENDPOINTS DE LA API - Evidencia GA7-220501096-AA5-EV02
+========================================================
+Aprendiz: Yomaira Pardo | Ficha: 3336198
+API: Registro e inicio de sesión de usuarios (AA5-EV01)
+URL base: http://localhost:8081
+
+| METODO | ENDPOINT                | DESCRIPCION                                    | CUERPO JSON REQUERIDO                                 | RESPUESTA ESPERADA |
+|--------|-------------------------|------------------------------------------------|-------------------------------------------------------|--------------------|
+| POST   | /api/usuarios/registro  | Registra un nuevo usuario en el sistema        | {"usuario":"...","correo":"...","contrasena":"..."}   | 201 Created (exitoso) / 409 Conflict (duplicado) |
+| POST   | /api/usuarios/login     | Inicia sesion con usuario y contrasena         | {"usuario":"...","contrasena":"..."}                  | 200 OK (autenticacion satisfactoria) / 401 Unauthorized (error) |
+
+EJEMPLO DE PETICION 1 - REGISTRO:
+POST http://localhost:8081/api/usuarios/registro
+Content-Type: application/json
+{
+  "usuario": "yomaira",
+  "correo": "yomaira@ejemplo.com",
+  "contrasena": "123456"
+}
+
+EJEMPLO DE PETICION 2 - LOGIN:
+POST http://localhost:8081/api/usuarios/login
+Content-Type: application/json
+{
+  "usuario": "yomaira",
+  "contrasena": "123456"
+}

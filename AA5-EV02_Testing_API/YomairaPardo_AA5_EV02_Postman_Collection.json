@@ -1,0 +1,195 @@
+{
+  "info": {
+    "name": "API de autenticación SIV - AA5-EV02",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    }
+  ],
+  "item": [
+    {
+      "name": "Registro de usuario",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/registro",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"correo\": \"{{usuario}}@example.com\",\n  \"contrasena\": \"DemoSIV123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const id = String(Date.now());",
+              "pm.collectionVariables.set(\"usuario\", \"prueba\" + id);",
+              "pm.collectionVariables.set(\"documento\", id);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Mensaje de registro\", function () { pm.expect(pm.response.json().mensaje).to.include(\"Registro exitoso\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Registro duplicado",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/registro",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"correo\": \"{{usuario}}@example.com\",\n  \"contrasena\": \"DemoSIV123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", function () { pm.response.to.have.status(409); });",
+              "pm.test(\"Usuario duplicado\", function () { pm.expect(pm.response.json().error).to.include(\"ya existe\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login exitoso",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"DemoSIV123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Autenticación satisfactoria\", function () { pm.expect(pm.response.json().mensaje).to.include(\"Autenticación satisfactoria\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Contraseña incorrecta",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"contrasena\": \"Incorrecta\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Mensaje de autenticación\", function () { pm.expect(pm.response.json().error).to.include(\"Error en la autenticación\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Usuario inexistente",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/usuarios/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"{{usuario}}-inexistente\",\n  \"contrasena\": \"DemoSIV123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Mensaje de autenticación\", function () { pm.expect(pm.response.json().error).to.include(\"Error en la autenticación\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

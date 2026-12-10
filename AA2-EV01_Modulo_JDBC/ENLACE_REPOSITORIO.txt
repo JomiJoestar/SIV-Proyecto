@@ -1,0 +1,7 @@
+Evidencia GA7-220501096-AA2-EV01
+
+Repositorio
+https://github.com/JomiJoestar/SIV-Proyecto
+
+Código de la evidencia
+https://github.com/JomiJoestar/SIV-Proyecto/tree/main/AA2-EV01_Modulo_JDBC

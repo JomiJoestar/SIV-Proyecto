@@ -1,0 +1,36 @@
+ENDPOINTS DE LAS API DEL PROYECTO - Evidencia GA7-220501096-AA5-EV04
+======================================================================
+Aprendiz: Yomaira Pardo | Ficha: 3336198
+API: Sistema de Inventario y Ventas (SIV) - AA5-EV03
+URL base: http://localhost:8080
+
+MODULO DE PRODUCTOS
+| METODO | ENDPOINT               | DESCRIPCION                  | CUERPO JSON |
+|--------|------------------------|------------------------------|-------------|
+| GET    | /api/productos         | Listar todos los productos   | -           |
+| GET    | /api/productos/{id}    | Consultar producto por id    | -           |
+| POST   | /api/productos         | Registrar producto           | {"nombre":"...","descripcion":"...","precio":0.0,"cantidad":0} |
+| PUT    | /api/productos/{id}    | Actualizar producto          | {"nombre":"...","descripcion":"...","precio":0.0,"cantidad":0} |
+| DELETE | /api/productos/{id}    | Eliminar producto            | -           |
+
+MODULO DE CLIENTES
+| METODO | ENDPOINT               | DESCRIPCION                  | CUERPO JSON |
+|--------|------------------------|------------------------------|-------------|
+| GET    | /api/clientes          | Listar todos los clientes    | -           |
+| GET    | /api/clientes/{id}     | Consultar cliente por id     | -           |
+| POST   | /api/clientes          | Registrar cliente            | {"nombre":"...","apellido":"...","documento":"...","telefono":"...","correo":"..."} |
+| PUT    | /api/clientes/{id}     | Actualizar cliente           | {"nombre":"...","apellido":"...","documento":"...","telefono":"...","correo":"..."} |
+| DELETE | /api/clientes/{id}     | Eliminar cliente             | -           |
+
+MODULO DE VENTAS
+| METODO | ENDPOINT               | DESCRIPCION                                    | CUERPO JSON |
+|--------|------------------------|------------------------------------------------|-------------|
+| GET    | /api/ventas            | Listar todas las ventas                        | -           |
+| GET    | /api/ventas/{id}       | Consultar venta por id                         | -           |
+| POST   | /api/ventas            | Registrar venta (calcula total y descuenta)    | {"idCliente":1,"idProducto":1,"cantidad":2} |
+
+MODULO DE USUARIOS
+| METODO | ENDPOINT               | DESCRIPCION                  | CUERPO JSON |
+|--------|------------------------|------------------------------|-------------|
+| POST   | /api/usuarios/registro | Registrar usuario            | {"usuario":"...","correo":"...","contrasena":"..."} |
+| POST   | /api/usuarios/login    | Iniciar sesion               | {"usuario":"...","contrasena":"..."} |

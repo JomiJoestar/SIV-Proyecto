@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SIV - Sistema de Inventario y Ventas (Spring Boot)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f4; }
+        h1 { color: #2c3e50; }
+        table { border-collapse: collapse; width: 90%; background-color: white; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #2c3e50; color: white; }
+        form { background-color: white; padding: 20px; width: 400px; border-radius: 8px; margin-bottom: 20px; }
+        label { display: block; margin-top: 10px; }
+        input { width: 100%; padding: 8px; margin-top: 5px; box-sizing: border-box; }
+        button { margin-top: 15px; padding: 10px 20px; background-color: #27ae60;
+                 color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Sistema de Inventario y Ventas (SIV)</h1>
+    <p>Módulo de productos - Spring Boot 3</p>
+
+    <!-- Formulario que consume el endpoint POST /api/productos -->
+    <form id="formularioProducto">
+        <h3>Registrar producto</h3>
+        <label>Nombre: <input type="text" id="nombre" maxlength="100" pattern=".*[\p{L}\p{N}].*" title="Incluye al menos una letra o un número" required></label>
+        <label>Descripción: <input type="text" id="descripcion" maxlength="255" required></label>
+        <label>Precio: <input type="number" id="precio" step="0.01" min="0" required></label>
+        <label>Cantidad: <input type="number" id="cantidad" min="0" required></label>
+        <button type="submit">Guardar</button>
+    </form>
+    <p id="resultado" role="status"></p>
+
+    <table id="tablaProductos">
+        <tr>
+            <th>ID</th><th>Nombre</th><th>Descripción</th><th>Precio</th><th>Cantidad</th><th>Acciones</th>
+        </tr>
+    </table>
+
+    <script>
+        // Funcion que consulta los productos mediante el endpoint GET /api/productos
+        async function cargarProductos() {
+            const respuesta = await fetch('/api/productos');
+            const productos = await respuesta.json();
+            const tabla = document.getElementById('tablaProductos');
+
+            // Se reemplazan las filas conservando el encabezado
+            tabla.innerHTML = '<tr><th>ID</th><th>Nombre</th><th>Descripción</th>' +
+                              '<th>Precio</th><th>Cantidad</th><th>Acciones</th></tr>';
+            productos.forEach(producto => {
+                const fila = tabla.insertRow();
+                [producto.id, producto.nombre, producto.descripcion, '$' + producto.precio,
+                    producto.cantidad].forEach(valor => fila.insertCell().textContent = valor ?? '');
+                const eliminar = document.createElement('button');
+                eliminar.textContent = 'Eliminar';
+                eliminar.addEventListener('click', () => eliminarProducto(producto.id));
+                fila.insertCell().append(eliminar);
+            });
+        }
+
+        // Funcion que envia el formulario al endpoint POST /api/productos
+        document.getElementById('formularioProducto').addEventListener('submit', async (evento) => {
+            evento.preventDefault();
+            const producto = {
+                nombre: document.getElementById('nombre').value,
+                descripcion: document.getElementById('descripcion').value,
+                precio: document.getElementById('precio').value,
+                cantidad: document.getElementById('cantidad').value
+            };
+            const respuesta = await fetch('/api/productos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(producto)
+            });
+            document.getElementById('resultado').textContent = respuesta.ok
+                ? 'Producto registrado.' : 'Revisa los datos del producto.';
+            if (!respuesta.ok) return;
+            evento.target.reset();
+            cargarProductos();
+        });
+
+        // Funcion que elimina un producto mediante el endpoint DELETE /api/productos/{id}
+        async function eliminarProducto(id) {
+            await fetch(`/api/productos/${id}`, { method: 'DELETE' });
+            cargarProductos();
+        }
+
+        // Se cargan los productos al abrir la pagina
+        cargarProductos();
+    </script>
+</body>
+</html>
