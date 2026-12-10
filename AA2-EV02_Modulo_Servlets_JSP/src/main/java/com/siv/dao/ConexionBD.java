@@ -23,6 +23,12 @@ public class ConexionBD {
      * @throws SQLException si ocurre un error al conectar
      */
     public static Connection obtenerConexion() throws SQLException {
+        try {
+            // Tomcat inicia DriverManager antes de cargar las bibliotecas de este WAR.
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new SQLException("No se encontró MySQL Connector/J en la aplicación web.", e);
+        }
         return DriverManager.getConnection(URL, USUARIO, CONTRASENA);
     }
 }
